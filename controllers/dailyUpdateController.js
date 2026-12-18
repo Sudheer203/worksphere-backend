@@ -110,10 +110,11 @@ const submitDailyUpdate = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Save daily update error:", error.message);
+
         res.status(500).json({
             success: false,
-            message: "Failed to save daily update.",
-            error: error.message
+            message: "Failed to save daily update."
         });
     }
 };
@@ -138,10 +139,11 @@ const getMyDailyUpdates = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Fetch daily updates error:", error.message);
+
         res.status(500).json({
             success: false,
-            message: "Failed to fetch daily updates.",
-            error: error.message
+            message: "Failed to fetch daily updates."
         });
     }
 };
@@ -256,10 +258,11 @@ const updateDailyUpdate = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Edit daily update error:", error.message);
+
         res.status(500).json({
             success: false,
-            message: "Failed to edit daily update.",
-            error: error.message
+            message: "Failed to edit daily update."
         });
     }
 };

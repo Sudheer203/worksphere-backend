@@ -1,8 +1,18 @@
 const jwt = require("jsonwebtoken");
+const User = require("../models/User");
 
-// Verify JWT Token
-const protect = (req, res, next) => {
+// Verify JWT Token and Active Account
+const protect = async (req, res, next) => {
     try {
+        if (!process.env.JWT_SECRET) {
+            console.error("JWT_SECRET is not configured.");
+
+            return res.status(500).json({
+                success: false,
+                message: "Server authentication configuration error."
+            });
+        }
+
         const authHeader = req.headers.authorization;
 
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -12,21 +22,54 @@ const protect = (req, res, next) => {
             });
         }
 
-        const token = authHeader.split(" ")[1];
+        const token = authHeader.slice(7).trim();
 
-        const decoded = jwt.verify(
-            token,
-            process.env.JWT_SECRET
-        );
+        if (!token) {
+            return res.status(401).json({
+                success: false,
+                message: "Authentication token is missing."
+            });
+        }
 
-        req.user = decoded;
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        if (!decoded.id || !decoded.role) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid authentication token."
+            });
+        }
+
+        const user = await User.findById(decoded.id).select("_id role isActive");
+
+        if (!user || !user.isActive) {
+            return res.status(401).json({
+                success: false,
+                message: "Your account is inactive or no longer exists."
+            });
+        }
+
+        req.user = {
+            id: user._id.toString(),
+            role: user.role
+        };
 
         next();
 
     } catch (error) {
-        return res.status(401).json({
+        if (error.name === "TokenExpiredError" ||
+            error.name === "JsonWebTokenError") {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid or expired token."
+            });
+        }
+
+        console.error("Authentication error:", error.message);
+
+        return res.status(500).json({
             success: false,
-            message: "Invalid or expired token"
+            message: "Authentication failed."
         });
     }
 };
@@ -34,7 +77,6 @@ const protect = (req, res, next) => {
 // Check User Role
 const authorizeRoles = (...roles) => {
     return (req, res, next) => {
-
         if (!req.user || !roles.includes(req.user.role)) {
             return res.status(403).json({
                 success: false,

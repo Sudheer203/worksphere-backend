@@ -48,10 +48,11 @@ router.post("/deadline-reminders/check", async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Deadline reminder check error:", error.message);
+
         return res.status(500).json({
             success: false,
-            message: "Deadline reminder check failed.",
-            error: error.message
+            message: "Deadline reminder check failed."
         });
     }
 });

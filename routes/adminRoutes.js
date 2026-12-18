@@ -10,12 +10,13 @@ const {
     updateMemberStatus
 } = require("../controllers/adminController");
 
-// Task Approval Controllers
+// Admin Settings Controllers
 const {
-    getPendingApprovals,
-    approveTask,
-    rejectTask
-} = require("../controllers/taskApprovalController");
+    getAdminProfile,
+    updateAdminProfile,
+    changeAdminPassword
+} = require("../controllers/adminSettingsController");
+
 
 // Authentication Middleware
 const {
@@ -41,23 +42,13 @@ router.patch("/members/:id/status", updateMemberStatus);
 
 
 // ===================================
-// TASK APPROVAL MANAGEMENT
+// ADMIN SETTINGS
 // ===================================
 
-// Get pending approvals
-router.get("/approvals/pending", getPendingApprovals);
+router.get("/settings/profile", getAdminProfile);
 
-// Approve individual member's task
-router.patch(
-    "/approvals/:taskId/:userId/approve",
-    approveTask
-);
+router.patch("/settings/profile", updateAdminProfile);
 
-// Reject individual member's task
-router.patch(
-    "/approvals/:taskId/:userId/reject",
-    rejectTask
-);
-
+router.patch("/settings/change-password", changeAdminPassword);
 
 module.exports = router;

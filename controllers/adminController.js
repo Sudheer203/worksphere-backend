@@ -14,9 +14,10 @@ const getEmployees = async (req, res) => {
         });
 
     } catch (error) {
+        console.error('Fetch employees error:', error.message);
         res.status(500).json({
             success: false,
-            message: error.message
+            message: "Failed to fetch employees."
         });
     }
 };
@@ -35,9 +36,10 @@ const getInterns = async (req, res) => {
         });
 
     } catch (error) {
+        console.error('Fetch interns error:', error.message);
         res.status(500).json({
             success: false,
-            message: error.message
+            message: "Failed to fetch interns."
         });
     }
 };
@@ -92,9 +94,10 @@ const createTeamMember = async (req, res) => {
         });
 
     } catch (error) {
+        console.error('Create team member error:', error.message);
         res.status(500).json({
             success: false,
-            message: error.message
+            message: "Failed to create team member."
         });
     }
 };
@@ -134,9 +137,10 @@ const updateMemberStatus = async (req, res) => {
         });
 
     } catch (error) {
+        console.error('Update member status error:', error.message);
         res.status(500).json({
             success: false,
-            message: error.message
+            message: "Failed to update member status."
         });
     }
 };

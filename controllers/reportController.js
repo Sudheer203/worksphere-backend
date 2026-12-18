@@ -175,10 +175,11 @@ const getWorkReport = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Generate work report error:", error.message);
+
         res.status(500).json({
             success: false,
-            message: "Unable to generate work report.",
-            error: error.message
+            message: "Unable to generate work report."
         });
     }
 };

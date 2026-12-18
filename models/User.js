@@ -6,7 +6,8 @@ const userSchema = new mongoose.Schema(
         name: {
             type: String,
             required: true,
-            trim: true
+            trim: true,
+            maxlength: 100
         },
 
         email: {
@@ -14,7 +15,12 @@ const userSchema = new mongoose.Schema(
             required: true,
             unique: true,
             lowercase: true,
-            trim: true
+            trim: true,
+            maxlength: 254,
+            match: [
+                /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                "Please provide a valid email address."
+            ]
         },
 
         password: {
@@ -33,6 +39,8 @@ const userSchema = new mongoose.Schema(
 
         phone: {
             type: String,
+            trim: true,
+            maxlength: 20,
             default: ""
         },
 
@@ -62,7 +70,7 @@ userSchema.pre("save", async function () {
 
 // Compare entered password with hashed password
 userSchema.methods.comparePassword = async function (enteredPassword) {
-    return await bcrypt.compare(enteredPassword, this.password);
+    return bcrypt.compare(enteredPassword, this.password);
 };
 
 const User = mongoose.model("User", userSchema);

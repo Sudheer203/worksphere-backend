@@ -42,10 +42,11 @@ const getAllDailyUpdates = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Fetch admin daily updates error:", error.message);
+
         res.status(500).json({
             success: false,
-            message: "Unable to fetch daily updates.",
-            error: error.message
+            message: "Unable to fetch daily updates."
         });
     }
 };
@@ -100,10 +101,11 @@ const getMissingDailyUpdates = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Fetch missing daily updates error:", error.message);
+
         res.status(500).json({
             success: false,
-            message: "Unable to fetch missing daily updates.",
-            error: error.message
+            message: "Unable to fetch missing daily updates."
         });
     }
 };

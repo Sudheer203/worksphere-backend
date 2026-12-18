@@ -128,10 +128,11 @@ const getMemberPerformance = async (req, res) => {
 
     } catch (error) {
 
+        console.error("Member performance error:", error.message);
+
         res.status(500).json({
             success: false,
-            message: "Unable to fetch member performance.",
-            error: error.message
+            message: "Unable to fetch member performance."
         });
 
     }

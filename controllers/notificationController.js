@@ -27,10 +27,11 @@ const getMyNotifications = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Fetch notifications error:", error.message);
+
         res.status(500).json({
             success: false,
-            message: "Unable to fetch notifications.",
-            error: error.message
+            message: "Unable to fetch notifications."
         });
     }
 };
@@ -73,10 +74,11 @@ const markNotificationAsRead = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Mark notification as read error:", error.message);
+
         res.status(500).json({
             success: false,
-            message: "Unable to update notification.",
-            error: error.message
+            message: "Unable to update notification."
         });
     }
 };
@@ -102,10 +104,11 @@ const markAllNotificationsAsRead = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Mark all notifications as read error:", error.message);
+
         res.status(500).json({
             success: false,
-            message: "Unable to update notifications.",
-            error: error.message
+            message: "Unable to update notifications."
         });
     }
 };
@@ -189,10 +192,11 @@ const sendNotification = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Send notification error:", error.message);
+
         res.status(500).json({
             success: false,
-            message: "Unable to send notification.",
-            error: error.message
+            message: "Unable to send notification."
         });
     }
 };

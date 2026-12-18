@@ -3,10 +3,14 @@ const jwt = require("jsonwebtoken");
 
 // Generate JWT Token
 const generateToken = (userId, role) => {
+    if (!process.env.JWT_SECRET) {
+        throw new Error("JWT_SECRET is not configured.");
+    }
+
     return jwt.sign(
         {
             id: userId,
-            role: role
+            role
         },
         process.env.JWT_SECRET,
         {
@@ -21,10 +25,48 @@ const registerUser = async (req, res) => {
         const { name, email, password, role, phone } = req.body;
 
         // Validate required fields
-        if (!name || !email || !password || !role) {
+        if (
+            typeof name !== "string" ||
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            !role
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Please provide all required fields"
+                message: "Please provide valid name, email, password and role."
+            });
+        }
+
+        const cleanName = name.trim();
+        const cleanEmail = email.trim().toLowerCase();
+
+        if (!cleanName || !cleanEmail || !password.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Required fields cannot be empty."
+            });
+        }
+
+        if (cleanName.length > 100) {
+            return res.status(400).json({
+                success: false,
+                message: "Name cannot exceed 100 characters."
+            });
+        }
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(cleanEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid email address."
+            });
+        }
+
+        if (password.length < 6 || password.length > 72) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must contain between 6 and 72 characters."
             });
         }
 
@@ -32,34 +74,34 @@ const registerUser = async (req, res) => {
         if (!["employee", "intern"].includes(role)) {
             return res.status(403).json({
                 success: false,
-                message: "Admin registration is not allowed"
+                message: "Admin registration is not allowed."
             });
         }
 
         // Check existing email
         const existingUser = await User.findOne({
-            email: email.toLowerCase()
+            email: cleanEmail
         });
 
         if (existingUser) {
             return res.status(409).json({
                 success: false,
-                message: "Email already registered"
+                message: "Email already registered."
             });
         }
 
         // Create user
         const user = await User.create({
-            name,
-            email,
+            name: cleanName,
+            email: cleanEmail,
             password,
             role,
-            phone
+            phone: typeof phone === "string" ? phone.trim() : ""
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
-            message: "User registered successfully",
+            message: "User registered successfully.",
             user: {
                 id: user._id,
                 name: user.name,
@@ -69,9 +111,18 @@ const registerUser = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "Email already registered."
+            });
+        }
+
+        console.error("Registration error:", error.message);
+
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Unable to register user. Please try again."
         });
     }
 };
@@ -81,29 +132,36 @@ const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        if (!email || !password) {
+        if (
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            !email.trim() ||
+            !password
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Email and password are required"
+                message: "Email and password are required."
             });
         }
 
+        const cleanEmail = email.trim().toLowerCase();
+
         // Find user and include password
         const user = await User.findOne({
-            email: email.toLowerCase()
+            email: cleanEmail
         }).select("+password");
 
         if (!user) {
             return res.status(401).json({
                 success: false,
-                message: "Invalid email or password"
+                message: "Invalid email or password."
             });
         }
 
         if (!user.isActive) {
             return res.status(403).json({
                 success: false,
-                message: "Your account is inactive"
+                message: "Your account is inactive."
             });
         }
 
@@ -113,16 +171,16 @@ const loginUser = async (req, res) => {
         if (!isPasswordValid) {
             return res.status(401).json({
                 success: false,
-                message: "Invalid email or password"
+                message: "Invalid email or password."
             });
         }
 
         // Generate token
-        const token = generateToken(user._id, user.role);
+        const token = generateToken(user._id.toString(), user.role);
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
-            message: "Login successful",
+            message: "Login successful.",
             token,
             user: {
                 id: user._id,
@@ -133,9 +191,11 @@ const loginUser = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Login error:", error.message);
+
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Unable to login. Please try again."
         });
     }
 };

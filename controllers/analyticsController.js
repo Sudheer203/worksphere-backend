@@ -143,14 +143,11 @@ const getDashboardAnalytics = async (req, res) => {
 
     } catch (error) {
 
+        console.error("Dashboard analytics error:", error.message);
+
         res.status(500).json({
-
             success: false,
-
-            message: "Unable to fetch dashboard analytics.",
-
-            error: error.message
-
+            message: "Unable to fetch dashboard analytics."
         });
 
     }
